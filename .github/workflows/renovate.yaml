@@ -1,0 +1,12 @@
+name: Auto-approve Renovate PRs
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  auto-approve:
+    permissions:
+      pull-requests: write
+    uses: taradix/.github/.github/workflows/renovate-approve.yml@e40f48da6b93211dd29fd5084d6fa018fae4d409 # v2
+    secrets: inherit
