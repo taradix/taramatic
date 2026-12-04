@@ -56,12 +56,15 @@ files, so it recreates them all once.
 In a project
 ------------
 
-Download the pinned release in the project's ``Makefile``, and deploy with it:
+Download a pinned release in the project's ``Makefile``, and deploy with it.
+Start from the latest of the `releases
+<https://github.com/taradix/taramatic/releases>`_; Renovate keeps it current
+from there.
 
 .. code-block:: make
 
     # renovate: datasource=github-releases depName=taradix/taramatic
-    TARAMATIC_VERSION := v0.1.0
+    TARAMATIC_VERSION := v0.0.3
     TARAMATIC := .bin/taramatic-$(TARAMATIC_VERSION)
 
     $(TARAMATIC):
@@ -96,5 +99,9 @@ Development
     > go vet ./...
     > gofmt -l .
 
-The tests need ``git``. Pushing a tag like ``v0.1.0`` releases the
-``linux/amd64`` and ``linux/arm64`` binaries with GoReleaser.
+The tests need ``git``.
+
+Every push to ``main`` that passes the tests is a release: CI tags it
+``v0.0.<run number>`` and GoReleaser publishes the ``linux/amd64`` and
+``linux/arm64`` binaries, with release notes from the commits. Projects pin a
+version, and Renovate bumps it.

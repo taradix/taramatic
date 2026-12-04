@@ -38,3 +38,36 @@ jobs:
         with:
           version: "~> v2"
           args: check
+
+  # Every push to main that passes the tests is a release, so projects never
+  # wait for a manual tag: Renovate bumps their pinned version instead.
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Tag
+        run: |
+          tag="v0.0.${{ github.run_number }}"
+          git tag "$tag"
+          git push origin "$tag"
+
+      - name: Release
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
