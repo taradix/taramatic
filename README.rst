@@ -1,15 +1,15 @@
-Taramatic
+TaraMatic
 =========
 
-.. image:: https://github.com/taradix/taramatic/workflows/test/badge.svg
-       :target: https://github.com/taradix/taramatic/actions
+.. image:: https://github.com/taradix/taramatic/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taramatic/actions/workflows/test.yml
+   :alt: Test
 
-Deploys a docker compose project, recreating only the services whose config
-files changed.
+Deploys docker compose projects, recreating only the services whose config files changed.
 
 ``docker compose up`` recreates a container when its image or service
 definition changes, but not when a file it mounts does. So a change to only
-``prometheus.yml`` or an nginx config never loads. Taramatic fingerprints the
+``prometheus.yml`` or an nginx config never loads. TaraMatic fingerprints the
 files each service mounts and labels the service with that fingerprint. A
 changed file changes the label, so ``docker compose up`` recreates exactly that
 service.
@@ -50,7 +50,7 @@ submodules, like ``taracert``'s scripts.
 The fingerprint is a SHA-256 of each file's path and contents, in the
 ``com.taradix.taramatic.config-hash`` label.
 
-The first deploy with taramatic adds the label to every service that mounts
+The first deploy with TaraMatic adds the label to every service that mounts
 files, so it recreates them all once.
 
 In a project
