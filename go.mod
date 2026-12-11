@@ -2,7 +2,7 @@ module github.com/taradix/taramatic
 
 go 1.27.4
 
-require github.com/compose-spec/compose-go/v2 v2.17.0
+require github.com/compose-spec/compose-go/v2 v2.18.0
 
 require (
 	github.com/distribution/reference v0.5.0 // indirect
