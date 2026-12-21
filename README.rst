@@ -27,12 +27,17 @@ way docker compose does.
 
     > taramatic deploy --detach --remove-orphans --wait --no-build
 
+    > taramatic undeploy
+
 ``plan`` lists the services a deploy would recreate because of their files.
 Services whose image or definition changed are recreated too, by docker
 compose itself, but ``plan`` doesn't list those.
 
-``deploy`` runs ``docker compose up`` with the given flags and the
-fingerprints.
+``deploy`` pulls the images, runs ``docker compose up`` with the given flags
+and the fingerprints, removes the host's unused images older than a week, and
+lists the project's services. It stops at the first step that fails.
+
+``undeploy`` runs ``docker compose down`` with the given flags.
 
 What counts as a config file
 ----------------------------
@@ -73,11 +78,14 @@ from there.
     	@mv .bin/taramatic $@
 
     deploy: $(TARAMATIC)
-    	@docker compose pull --quiet
     	@$(TARAMATIC) deploy --detach --remove-orphans --wait --no-build
 
+    undeploy: $(TARAMATIC)
+    	@$(TARAMATIC) undeploy
+
 Add ``.bin/`` to ``.gitignore``. For Renovate to bump ``TARAMATIC_VERSION``,
-add a custom manager to ``.github/renovate.json``:
+add a custom manager to ``.github/renovate.json``. The taradix repositories
+get it from the ``github>taradix/.github`` preset:
 
 .. code-block:: json
 
