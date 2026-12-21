@@ -18,9 +18,11 @@ import (
 var version = "dev"
 
 const usage = `Usage:
-  taramatic plan                  List the services a deploy would recreate because their files changed.
-  taramatic deploy [up flags...]  Run docker compose up with each service's fingerprint.
-  taramatic version               Print the version.
+  taramatic plan                      List the services a deploy would recreate because their files changed.
+  taramatic deploy [up flags...]      Pull, run docker compose up with each service's fingerprint,
+                                      prune unused images older than a week, and list the services.
+  taramatic undeploy [down flags...]  Run docker compose down.
+  taramatic version                   Print the version.
 
 Run it in the project directory. It reads COMPOSE_FILE and .env like docker compose.
 `
@@ -37,6 +39,8 @@ func main() {
 		err = runPlan(context.Background())
 	case "deploy":
 		err = runDeploy(context.Background(), os.Args[2:])
+	case "undeploy":
+		err = runUndeploy(context.Background(), os.Args[2:])
 	case "version":
 		fmt.Println(version)
 	case "help", "-h", "--help":
@@ -104,9 +108,40 @@ func runDeploy(ctx context.Context, upArgs []string) error {
 	}
 	defer os.Remove(override)
 
-	args := composeArgs(append(files, override), append([]string{"up"}, upArgs...)...)
-	cmd := exec.CommandContext(ctx, "docker", args...)
-	cmd.Dir = dir
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	return cmd.Run()
+	return run(ctx, dir, deploySteps(files, override, upArgs))
+}
+
+// deploySteps returns the docker commands of a deploy, in order.
+func deploySteps(files []string, override string, upArgs []string) [][]string {
+	return [][]string{
+		composeArgs(files, "pull", "--quiet"),
+		composeArgs(append(files, override), append([]string{"up"}, upArgs...)...),
+		{"image", "prune", "--all", "--force", "--filter", "until=168h"},
+		composeArgs(files, "ps"),
+	}
+}
+
+func runUndeploy(ctx context.Context, downArgs []string) error {
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	_, files, err := loadProject(ctx, dir)
+	if err != nil {
+		return err
+	}
+	return run(ctx, dir, [][]string{composeArgs(files, append([]string{"down"}, downArgs...)...)})
+}
+
+// run runs each docker command in dir, and stops at the first that fails.
+func run(ctx context.Context, dir string, steps [][]string) error {
+	for _, args := range steps {
+		cmd := exec.CommandContext(ctx, "docker", args...)
+		cmd.Dir = dir
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+		if err := cmd.Run(); err != nil {
+			return err
+		}
+	}
+	return nil
 }
