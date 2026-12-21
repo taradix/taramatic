@@ -113,3 +113,9 @@ Every push to ``main`` that passes the tests is a release: CI tags it
 ``v0.0.<run number>`` and GoReleaser publishes the ``linux/amd64`` and
 ``linux/arm64`` binaries, with release notes from the commits. Projects pin a
 version, and Renovate bumps it.
+
+
+Contributing
+------------
+
+See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
