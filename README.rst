@@ -62,14 +62,14 @@ In a project
 ------------
 
 Download a pinned release in the project's ``Makefile``, and deploy with it.
-Start from the latest of the `releases
+Set ``TARAMATIC_VERSION`` to the latest of the `releases
 <https://github.com/taradix/taramatic/releases>`_; Renovate keeps it current
 from there.
 
 .. code-block:: make
 
     # renovate: datasource=github-releases depName=taradix/taramatic
-    TARAMATIC_VERSION := v0.0.3
+    TARAMATIC_VERSION := vX.Y.Z
     TARAMATIC := .bin/taramatic-$(TARAMATIC_VERSION)
 
     $(TARAMATIC):
