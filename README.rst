@@ -34,8 +34,14 @@ Services whose image or definition changed are recreated too, by docker
 compose itself, but ``plan`` doesn't list those.
 
 ``deploy`` pulls the images, runs ``docker compose up`` with the given flags
-and the fingerprints, removes the host's unused images older than a week, and
-lists the project's services. It stops at the first step that fails.
+and the fingerprints, removes the project's old images, and lists the
+project's services. It stops at the first step that fails, except removing
+images: a failure there is reported without failing the deploy.
+
+An old image is one in a repository the project's services use, such as
+``nginx``, that no service names and that was created more than a week ago.
+Docker refuses to remove an image a container uses, so another project's
+running containers keep theirs.
 
 ``undeploy`` runs ``docker compose down`` with the given flags.
 

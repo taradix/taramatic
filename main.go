@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"time"
 )
 
 // version is set at build time by GoReleaser.
@@ -20,7 +21,7 @@ var version = "dev"
 const usage = `Usage:
   taramatic plan                      List the services a deploy would recreate because their files changed.
   taramatic deploy [up flags...]      Pull, run docker compose up with each service's fingerprint,
-                                      prune unused images older than a week, and list the services.
+                                      remove the project's unused images older than a week, and list the services.
   taramatic undeploy [down flags...]  Run docker compose down.
   taramatic version                   Print the version.
 
@@ -108,16 +109,20 @@ func runDeploy(ctx context.Context, upArgs []string) error {
 	}
 	defer os.Remove(override)
 
-	return run(ctx, dir, deploySteps(files, override, upArgs))
+	if err := run(ctx, dir, deploySteps(files, override, upArgs)); err != nil {
+		return err
+	}
+	if err := pruneImages(ctx, dir, projectImages(project), time.Now()); err != nil {
+		return err
+	}
+	return run(ctx, dir, [][]string{composeArgs(files, "ps")})
 }
 
-// deploySteps returns the docker commands of a deploy, in order.
+// deploySteps returns the docker commands that pull and start the project.
 func deploySteps(files []string, override string, upArgs []string) [][]string {
 	return [][]string{
 		composeArgs(files, "pull", "--quiet"),
 		composeArgs(append(files, override), append([]string{"up"}, upArgs...)...),
-		{"image", "prune", "--all", "--force", "--filter", "until=168h"},
-		composeArgs(files, "ps"),
 	}
 }
 
